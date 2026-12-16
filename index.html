@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ศึกการ์ดสกิล</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@500;600;700&family=IBM+Plex+Sans+Thai:wght@400;600&family=Silkscreen&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="b" id="brandspr"></span>ศึกการ์ดสกิล</div>
+  <div id="hdr"></div>
+  <claude-people></claude-people><claude-share></claude-share>
+</header>
+<section id="home">
+  <div class="art" id="homeart" aria-hidden="true"></div>
+  <div class="homepanel">
+    <h1>ศึกการ์ดสกิล</h1>
+    <p>ทอยเต๋าพาฮีโร่พิกเซลเดินรอบกระดาน ล่ามอนสเตอร์ฟาร์มเลเวล เก็บหีบสมบัติ ถ้าตกช่องเดียวกับคนอื่นต้องดวลการ์ดกัน แพ้เสียหนึ่งชีวิต ใครเหลือรอดคนสุดท้ายชนะ</p>
+    <label>ชื่อในเกม<input id="nick" maxlength="16" autocomplete="off" placeholder="เช่น ฟ้า"></label>
+    <div class="row"><button class="pri" id="create" disabled>สร้างห้องใหม่</button><input id="code" maxlength="4" placeholder="รหัส" aria-label="รหัสห้อง" autocomplete="off"><button id="join" disabled>เข้าห้อง</button></div>
+    <div id="net" class="note">กำลังเชื่อมต่อ…</div>
+    <p class="hint" style="margin:0;color:var(--mute);font-size:14px">เล่นออนไลน์: กดสร้างห้อง แล้วส่งลิงก์หรือรหัสห้องให้เพื่อน (เจ้าของห้องต้องเปิดหน้านี้ค้างไว้ตลอดเกม)</p>
+    <ul id="rooms" hidden></ul>
+    <div class="row"><button id="local">เล่นในเครื่องเดียว</button><select id="lcount" aria-label="จำนวนผู้เล่น"><option value="2">2 คน</option><option value="3" selected>3 คน</option><option value="4">4 คน</option></select></div>
+  </div>
+  <details class="rules"><summary>กติกา มอนสเตอร์ และการ์ด</summary>
+    <ol>
+      <li>ถึงตาตัวเองให้ทอยเต๋า 1–6 แล้วเดินไปตามช่อง เดินผ่านจุดเริ่มได้ 1 XP</li>
+      <li>ตกช่องมอนสเตอร์ต้องสู้ด้วยการ์ด ชนะได้ XP ไว้เลื่อนเลเวล แพ้ถูกส่งกลับจุดเริ่ม</li>
+      <li>ตกช่องเดียวกับผู้เล่นอื่นต้องดวลการ์ดกัน คนแพ้เสีย 1 ชีวิตและกลับจุดเริ่ม คนชนะได้ 2 XP ส่วนช่องจุดเริ่มเป็นเขตปลอดภัย</li>
+      <li>ทุกคนมี 3 ชีวิต ถ้าเสียหมดจะออกจากเกม คนสุดท้ายที่เหลือรอดชนะ</li>
+      <li>แพ้มังกรเสีย 1 ชีวิตเสมอ และตั้งแต่รอบ 7 เป็นช่วงกลางคืน มอนสเตอร์แกร่งขึ้นทุก 4 รอบ และแพ้มอนสเตอร์ตัวไหนก็เสียชีวิต</li>
+      <li>ทุกครั้งที่เลเวลอัปจะได้แต้มอัปเกรด 1 แต้ม ใช้ได้ตอนถึงตาตัวเองก่อนทอยเต๋า เลือกได้ว่าจะเพิ่มเลือด พลังงาน ดาเมจเวท หรือดาเมจกายภาพ (เลเวลสูงสุด 9)</li>
+      <li>ช่องที่เคลียร์แล้ว (ชนะมอนสเตอร์ เปิดหีบ เหยียบกับดัก สวดแท่นบูชา วาร์ป) จะถูกข้ามตอนเดินและไม่นับเป็นก้าว พอเคลียร์ครบทุกช่องจะกลับมาเล่นใหม่ได้ทั้งหมด</li>
+      <li>ทุกคนมีกองการ์ด 50 ใบ เริ่มเกมสุ่มขึ้นมือ 5 ใบ มือติดตัวไปตลอดเกม ถือได้สูงสุด 12 ใบ ทุกเทิร์นในการต่อสู้ได้พลังงาน 3</li>
+      <li>การ์ดที่ใช้แล้วหมดไป ไม่วนกลับเข้ากอง ได้การ์ดเพิ่มเข้ากองเมื่อชนะมอนสเตอร์ (สุ่ม 1–2 ใบ) เลเวลอัป (1 ใบ) และชนะมังกร (สุ่ม 2–5 ใบ)</li>
+      <li>ถ้าชนะการต่อสู้ในเทิร์นที่กำลังเล่น การ์ดที่ใช้ในเทิร์นนั้นจะกลับคืนมือทั้งหมด แต่ถ้ากดจบเทิร์น การ์ดที่ใช้ไปจะหมดไป แล้วจั่วจากกองเพิ่ม 2 ใบ ทุกการต่อสู้เริ่มด้วยเลือดเต็ม</li>
+    </ol>
+    <h3 style="margin-top:14px">ฮีโร่</h3><div class="rgrid" id="rheroes"></div>
+    <h3 style="margin-top:14px">ช่องบนกระดาน</h3><div class="rgrid" id="rtiles"></div>
+    <h3 style="margin-top:14px">การ์ด (กองเริ่มต้น 50 ใบ)</h3><div class="rgrid" id="rcards"></div>
+  </details>
+</section>
+<section id="lobby" class="hide"></section>
+<section id="game" class="hide"></section>
+<div id="ovl"></div>
+<div id="toast" class="hide" role="status"></div>
+
+<script src="peerjs.min.js"></script>
+<script src="p2p.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
