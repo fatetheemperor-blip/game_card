@@ -14,19 +14,19 @@ const HEROES={
   sage:{name:'นักปราชญ์',hp:30,c:'#8fb8ff',passive:'ปัญญา: ได้พลังงานมากกว่าคนอื่น 1 ทุกเทิร์น'}
 };
 const CARDS={
-  slash:{name:'ฟันดาบ',cost:1,k:'phys',d:'ทำดาเมจ 4',n:20},
-  double:{name:'ฟันสองจังหวะ',cost:2,k:'phys',d:'ทำดาเมจ 3 สองครั้ง',n:8},
-  fire:{name:'ลูกไฟ',cost:2,k:'spell',d:'ทำดาเมจ 7',n:12},
-  chain:{name:'สายฟ้า',cost:3,k:'spell',d:'ทำดาเมจ 4 และทำให้ศัตรูเสียพลังงานเทิร์นหน้า 1',n:4},
-  poison:{name:'ยาพิษ',cost:1,k:'spell',d:'ติดพิษ 3 เทิร์น เสีย 2 HP ต้นเทิร์น',n:8},
-  freeze:{name:'น้ำแข็งตรึง',cost:2,k:'spell',d:'ศัตรูข้ามเทิร์นถัดไป',n:4},
-  shield:{name:'โล่เหล็ก',cost:1,k:'def',d:'ได้โล่ 5 จนถึงเทิร์นหน้า',n:10},
-  thorns:{name:'เกราะหนาม',cost:1,k:'def',d:'ใครตีกายภาพใส่คุณ โดนสะท้อน 3',n:5},
-  potion:{name:'ยาฟื้นฟู',cost:1,k:'heal',d:'ฟื้น 5 HP',n:7},
-  holy:{name:'แสงศักดิ์สิทธิ์',cost:2,k:'heal',d:'ฟื้น 9 HP',n:5},
-  steal:{name:'ล้วงกระเป๋า',cost:1,k:'trick',d:'ขโมยการ์ดสุ่ม 1 ใบจากศัตรู',n:20},
-  focus:{name:'สมาธิ',cost:0,k:'trick',d:'+1 พลังงาน และจั่ว 1 ใบ',n:5},
-  crit:{name:'คริติคอล',cost:1,k:'buff',d:'บัฟทั้งการต่อสู้: ตีกายภาพแต่ละครั้งมีโอกาส 50% แรงขึ้น 0.5 เท่าของดาเมจการ์ด',n:8}
+  slash:{name:'ฟันดาบ',cost:1,k:'phys',d:'ทำดาเมจ 4',n:11},
+  double:{name:'ฟันสองจังหวะ',cost:2,k:'phys',d:'ทำดาเมจ 3 สองครั้ง',n:4},
+  fire:{name:'ลูกไฟ',cost:2,k:'spell',d:'ทำดาเมจ 7',n:6},
+  chain:{name:'สายฟ้า',cost:3,k:'spell',d:'ทำดาเมจ 4 และทำให้ศัตรูเสียพลังงานเทิร์นหน้า 1',n:2},
+  poison:{name:'ยาพิษ',cost:1,k:'spell',d:'ติดพิษ 3 เทิร์น เสีย 2 HP ต้นเทิร์น ใช้ซ้ำดาเมจพิษ +1',n:4},
+  freeze:{name:'น้ำแข็งตรึง',cost:2,k:'spell',d:'ศัตรูข้ามเทิร์นถัดไป',n:2},
+  shield:{name:'โล่เหล็ก',cost:1,k:'def',d:'ได้โล่ 5 จนถึงเทิร์นหน้า',n:6},
+  thorns:{name:'เกราะหนาม',cost:1,k:'def',d:'ใครตีกายภาพใส่คุณ โดนสะท้อน 3',n:2},
+  potion:{name:'ยาฟื้นฟู',cost:1,k:'heal',d:'ฟื้น 5 HP',n:4},
+  holy:{name:'แสงศักดิ์สิทธิ์',cost:2,k:'heal',d:'ฟื้น 9 HP',n:2},
+  steal:{name:'ล้วงกระเป๋า',cost:1,k:'trick',d:'ขโมยการ์ดสุ่ม 1 ใบจากศัตรู',n:2},
+  focus:{name:'สมาธิ',cost:0,k:'trick',d:'+1 พลังงาน และจั่ว 1 ใบ',n:2},
+  crit:{name:'คริติคอล',cost:1,k:'buff',d:'บัฟทั้งการต่อสู้: ตีกายภาพแต่ละครั้งมีโอกาส 50% แรงขึ้น 0.5 เท่าของดาเมจการ์ด',n:3}
 };
 const KC={phys:'#e4574f',spell:'#9a6cff',def:'#5aa0e0',heal:'#e9c46a',trick:'#ff8fc8',buff:'#f2a65a'};
 const KN={phys:'กายภาพ',spell:'เวท',def:'ป้องกัน',heal:'ฟื้นฟู',trick:'กลยุทธ์',buff:'บัฟ'};
@@ -43,13 +43,13 @@ const TT={
   goblin:{n:'ก็อบลิน',c:'#8fbf3a',d:'มอนสเตอร์ 18 HP · ชนะได้ 2 XP'},
   ogre:{n:'โอเกอร์',c:'#a3b65a',d:'มอนสเตอร์แกร่ง 26 HP · ชนะได้ 3 XP'},
   dragon:{n:'มังกร',c:'#e0503f',d:'บอส 38 HP · ชนะได้ 6 XP · แพ้เสีย 1 ชีวิต'},
-  chest:{n:'หีบสมบัติ',c:'#c98a4a',d:'สุ่ม: XP, เลือดเพิ่ม, พลังงานเพิ่ม หรือเจอมิมิค'},
+  chest:{n:'หีบสมบัติ',c:'#c98a4a',d:'ได้การ์ด 2 ใบ + สุ่ม: XP, เลือดเพิ่ม, พลังงานเพิ่ม หรือเจอมิมิค'},
   trap:{n:'กับดัก',c:'#8fa6c8',d:'การต่อสู้ครั้งหน้าเริ่มด้วยพิษ'},
   shrine:{n:'แท่นบูชา',c:'#f3ead2',d:'+1 XP และการต่อสู้ครั้งหน้าได้พลังงาน +1'},
   portal:{n:'ประตูวาร์ป',c:'#c070ff',d:'วาร์ปไปช่องสุ่ม'}
 };
 const TILES=['start','slime','chest','goblin','slime','trap','shrine','slime','goblin','chest','ogre','slime','dragon','ogre','trap','goblin','slime','chest','portal','goblin','slime','ogre','shrine','slime'];
-const NT=TILES.length,NIGHT=7,XPS=[0,2,5,9,14,20,27,35,44],HAND=5,MAXH=12,DRAW=2;
+const NT=TILES.length,NIGHT=12,XPS=[0,2,5,9,14,20,27,35,44],HAND=5,MAXH=12,DRAW=2;
 const UPS={hp:{n:'เลือด',d:'+6 HP ทุกการต่อสู้'},en:{n:'พลังงาน',d:'+1 พลังงานทุกเทิร์น (อัปได้ 2 ครั้ง)',max:2},sp:{n:'ดาเมจเวท',d:'การ์ดเวททำดาเมจ +2'},ph:{n:'ดาเมจกายภาพ',d:'การ์ดกายภาพทำดาเมจ +1 ต่อครั้ง'}};
 const GRID=i=>i<=6?[0,i]:i<=12?[i-6,6]:i<=18?[6,18-i]:[24-i,0]; // [row,col]
 
@@ -139,7 +139,7 @@ function land(s,id,depth){const p=s.ps[id],t=TILES[p.pos];
     else if(r===1){p.buff.hp=(p.buff.hp||0)+6;L(s,`${p.name} เปิดหีบ ได้เกราะ การต่อสู้ครั้งหน้า +6 HP`)}
     else if(r===2){p.buff.en=(p.buff.en||0)+1;L(s,`${p.name} เปิดหีบ ได้คริสตัล การต่อสู้ครั้งหน้าพลังงาน +1`)}
     else{L(s,`หีบนั่นคือมิมิค!`);startBattle(s,id,null,'mimic');return}
-    clear(p,p.pos)}
+    giveCards(s,id,2,'เปิดหีบ');clear(p,p.pos)}
   else if(t==='trap'){clear(p,p.pos);p.buff.poi=3;L(s,`${p.name} เหยียบกับดัก การต่อสู้ครั้งหน้าจะเริ่มด้วยพิษ`)}
   else if(t==='shrine'){clear(p,p.pos);p.buff.en=(p.buff.en||0)+1;L(s,`${p.name} สวดที่แท่นบูชา การต่อสู้ครั้งหน้าพลังงาน +1`);gainXp(s,id,1)}
   else if(t==='portal'&&depth===0){clear(p,p.pos);const opts=[];for(let i=0;i<NT;i++)if(i!==p.pos&&TILES[i]!=='portal'&&!p.clr.includes(i))opts.push(i);if(!opts.length)opts.push(0);const to=opts[rnd(opts.length)];
@@ -175,7 +175,7 @@ function bplay(s,side,i){const b=s.battle;if(!b||b.turn!==side)return false;cons
     case'double':bhit(s,side,3,'phys');if(t.hp>0&&f.hp>0)bhit(s,side,3,'phys');break;
     case'fire':bhit(s,side,7,'spell');break;
     case'chain':bhit(s,side,4,'spell');t.zap=Math.max(t.zap||0,alc);break;
-    case'poison':t.poi=Math.max(t.poi,3);t.pdmg=Math.max(t.pdmg||0,2*alc);BL(s,`${t.name} ติดพิษ`+(alc>1?' รุนแรง':''));break;
+    case'poison':{const st=t.poi>0;t.pdmg=st?(t.pdmg||2)+alc:2*alc;t.poi=Math.max(t.poi,3);BL(s,`${t.name} ติดพิษ`+(st?` ซ้ำ ดาเมจพิษเป็น ${t.pdmg}`:alc>1?' รุนแรง':''));break}
     case'freeze':t.frz=Math.max(t.frz===true?1:(t.frz||0),alc);BL(s,`${t.name} จะข้าม ${alc} เทิร์นถัดไป`);break;
     case'shield':f.sh+=5;break;
     case'thorns':f.thn=true;break;
@@ -193,7 +193,7 @@ function bfinish(s){const b=s.battle;if(!b)return;
   L(s,`${win.name} ชนะ ${lose.name}!`);
   s.fight={n:b.n,w,win:win.name,lose:lose.name,winK:win.hero,kind:b.kind,winId:win.id};
   if(b.kind==='pvp'){loseLife(s,lose.id);if(s.ps[win.id].alive)gainXp(s,win.id,2);if(s.ps[lose.id].alive)sendHome(s,lose.id)}
-  else{const pid=b.A.id;if(w==='A'){gainXp(s,pid,MON[b.B.mon].xp);if(b.B.mon==='dragon')giveCards(s,pid,2+rnd(4),'ชนะมังกร');else giveCards(s,pid,1+rnd(2),'ชนะ'+MON[b.B.mon].name);const pp=s.ps[pid];if(pp.clr&&pp.pos===b.tile)clear(pp,b.tile)}
+  else{const pid=b.A.id;if(w==='A'){gainXp(s,pid,MON[b.B.mon].xp);if(b.B.mon==='dragon')giveCards(s,pid,2+rnd(4),'ชนะมังกร');else giveCards(s,pid,2+rnd(2),'ชนะ'+MON[b.B.mon].name);const pp=s.ps[pid];if(pp.clr&&pp.pos===b.tile)clear(pp,b.tile)}
     else{if(b.B.mon==='dragon'||s.round>=NIGHT)loseLife(s,pid);if(s.ps[pid].alive){L(s,`${b.A.name} ถูกส่งกลับจุดเริ่ม`);sendHome(s,pid)}}}
   s.battle=null;if(checkWin(s))return;s.phase='roll';nextTurn(s)}
 const ctrlOf=(s,side)=>{const f=s.battle[side];if(f.mon)return 'auto';const p=s.ps[f.id];return p&&p.bot?'auto':f.id};
