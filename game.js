@@ -13,6 +13,14 @@ const HEROES={
   alchemist:{name:'นักปรุงยา',hp:32,c:'#5ad1e6',passive:'ปรุงพิษ: สถานะไม่ดีที่ใส่ศัตรูแรง 2 เท่า (พิษกัด 4 HP, แช่แข็ง 2 เทิร์น, สายฟ้าดูดพลังงาน 2)'},
   sage:{name:'นักปราชญ์',hp:30,c:'#8fb8ff',passive:'ปัญญา: ได้พลังงานมากกว่าคนอื่น 1 ทุกเทิร์น'}
 };
+const EVO={
+  rogue:{n:'เทพสังหาร',d:'ผ่านรอบกระดานทุกครั้ง ดาเมจกายภาพ +2'},
+  mage:{n:'มหาจอมเวทย์',d:'ผ่านรอบกระดานทุกครั้ง ดาเมจเวท +2'},
+  knight:{n:'เทพผู้พิทักษ์',d:'ดาเมจที่รับลด 50% และดีบัฟทุกอย่างลด 50%'},
+  priest:{n:'ผู้ได้พรจากพระเจ้า',d:'จบเทิร์นแล้วฟื้น 2 HP'},
+  alchemist:{n:'ราชันโอสถ',d:'มีการ์ดพิเศษ พิษหลากสายพันธุ์ (2 พลังงาน) ใช้ได้ตลอดเกม'},
+  sage:{n:'ผู้รู้แจ้ง',d:'เลือกการ์ดที่ขโมย และเลือกการ์ดที่ได้เข้ากองเองได้'}
+};
 const CARDS={
   slash:{name:'ฟันดาบ',cost:1,k:'phys',d:'ทำดาเมจ 4',n:11},
   double:{name:'ฟันสองจังหวะ',cost:2,k:'phys',d:'ทำดาเมจ 3 สองครั้ง',n:4},
@@ -26,6 +34,7 @@ const CARDS={
   holy:{name:'แสงศักดิ์สิทธิ์',cost:2,k:'heal',d:'ฟื้น 9 HP',n:2},
   steal:{name:'ล้วงกระเป๋า',cost:1,k:'trick',d:'ขโมยการ์ดสุ่ม 1 ใบจากศัตรู',n:2},
   focus:{name:'สมาธิ',cost:0,k:'trick',d:'+1 พลังงาน และจั่ว 1 ใบ',n:2},
+  venom:{name:'พิษหลากสายพันธุ์',cost:2,k:'spell',d:'สุ่มพิษ 1 ชนิดใส่ศัตรู ใช้ได้ตลอดเกม ไม่หมดไป',n:0},
   crit:{name:'คริติคอล',cost:1,k:'buff',d:'บัฟทั้งการต่อสู้: ตีกายภาพแต่ละครั้งมีโอกาส 50% แรงขึ้น 0.5 เท่าของดาเมจการ์ด',n:3}
 };
 const KC={phys:'#e4574f',spell:'#9a6cff',def:'#5aa0e0',heal:'#e9c46a',trick:'#ff8fc8',buff:'#f2a65a'};
@@ -82,6 +91,7 @@ const ICON={
   double:'<path d="M4 4l11 11M20 4 9 15M6 13l5 5M18 13l-5 5M3 21l3-3M21 21l-3-3"/>',
   fire:'<path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 3-7 1 2 2 3 3 3 0-3 0-5 0-7Z"/>',
   chain:'<path d="M13 2 5 13h6l-1 9 8-11h-6Z"/>',
+  venom:'<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11Z"/><path d="M9 14h6M12 11v6"/>',
   poison:'<path d="M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11Z"/><circle cx="10" cy="14" r="1"/><circle cx="14" cy="16.5" r="1.4"/>',
   freeze:'<path d="M12 2v20M3.3 7l17.4 10M3.3 17 20.7 7M9 4l3 2 3-2M9 20l3-2 3 2"/>',
   shield:'<path d="M12 3 5 6v6c0 4 3 7 7 9 4-2 7-5 7-9V6Z"/>',
@@ -108,14 +118,21 @@ function norm(s){for(const id of s.order){const p=s.ps[id];if(!p.up){p.up={hp:0,
 const other=x=>x==='A'?'B':'A';
 function L(s,t){s.log.push(t);if(s.log.length>40)s.log.splice(0,s.log.length-40)}
 function BL(s,t){const b=s.battle;if(b){b.log.push(t);if(b.log.length>30)b.log.splice(0,b.log.length-30)}}
-function mkF(o){return {id:o.id,name:o.name,hero:o.hero,mon:o.mon||null,hp:o.hp,max:o.hp,dmg:o.dmg||0,dp:o.dp||0,ds:o.ds||0,ben:o.ben||3,sh:0,en:0,hand:[],deck:shuffle(o.deck),disc:[],poi:o.poi||0,frz:false,thn:false,crit:false,xen:o.xen||0,zap:0}}
+function mkF(o){return {id:o.id,name:o.name,hero:o.hero,mon:o.mon||null,hp:o.hp,max:o.hp,dmg:o.dmg||0,dp:o.dp||0,ds:o.ds||0,ben:o.ben||3,sh:0,en:0,hand:[],deck:shuffle(o.deck),disc:[],poi:o.poi||0,frz:false,thn:false,crit:false,evo:!!o.evo,evh:!!o.evh,xen:o.xen||0,zap:0}}
 function fdraw(f,n){for(let i=0;i<n;i++){if(!f.deck.length){if(f.fin||!f.disc.length)return;f.deck=shuffle(f.disc);f.disc=[]}if(f.hand.length>=MAXH)return;f.hand.push(f.deck.pop())}}
-function gainXp(s,id,n){const p=s.ps[id];const o=lvlOf(p.xp);p.xp+=n;L(s,`${p.name} ได้ ${n} XP`);const l=lvlOf(p.xp);if(l>o){p.pts=(p.pts||0)+(l-o);L(s,`${p.name} เลเวลอัพ! เป็น Lv.${l} ได้แต้มอัปเกรด ${l-o}`);giveCards(s,id,l-o,'เลเวลอัพ')}}
-function giveCards(s,id,n,why){const p=s.ps[id];if(!p.deck)return;const pool=buildDeck(),got=[];for(let i=0;i<n;i++){const k=pool[rnd(pool.length)];p.deck.push(k);got.push(CARDS[k].name)}p.deck=shuffle(p.deck);L(s,`${p.name} ได้การ์ด ${n} ใบ (${why}): ${got.join(', ')}`)}
+const heroNm=p=>p.evo&&EVO[p.hero]?EVO[p.hero].n+(p.evh?' (ครึ่งก้าว)':''):HEROES[p.hero].name;
+function kn(f){return !!f.evo&&!f.mon&&f.hero==='knight'}
+const HALFP=['slash','double','fire','shield','potion','holy'];
+function evoNow(s,id,half){const p=s.ps[id];p.evo=true;p.evh=!!half;L(s,`✦ ${p.name} วิวัฒนาการเป็น ${EVO[p.hero].n}${half?' (ครึ่งก้าว เพราะสังหารมังกรก่อน Lv.5)':''}! (${EVO[p.hero].d})`)}
+function evoCheck(s,id){const p=s.ps[id];if(!p||!p.alive||!p.allc||lvlOf(p.xp)<9)return;if(!p.evo)evoNow(s,id,false);else if(p.evh){p.evh=false;L(s,`✦ ${p.name} ปลดปล่อยพลังเต็มของ ${EVO[p.hero].n}!`)}}
+const BOTPICK=['fire','fire','double','holy','slash','shield','freeze'];
+function pickCard(s,id,k){const p=s.ps[id];if(!p||!(p.pick>0)||!CARDS[k]||k==='venom'||(p.evh&&!HALFP.includes(k))||s.battle||s.phase==='over')return false;p.deck.push(k);p.deck=shuffle(p.deck);p.pick--;L(s,`${p.name} เลือกการ์ด ${CARDS[k].name} เข้ากอง`);return true}
+function gainXp(s,id,n){const p=s.ps[id];const o=lvlOf(p.xp);p.xp+=n;L(s,`${p.name} ได้ ${n} XP`);const l=lvlOf(p.xp);if(l>o){p.pts=(p.pts||0)+(l-o);L(s,`${p.name} เลเวลอัพ! เป็น Lv.${l} ได้แต้มอัปเกรด ${l-o}`);giveCards(s,id,l-o,'เลเวลอัพ')}evoCheck(s,id)}
+function giveCards(s,id,n,why){const p=s.ps[id];if(!p.deck)return;if(p.evo&&p.hero==='sage'){const np=p.evh?Math.ceil(n/2):n;p.pick=(p.pick||0)+np;L(s,`${p.name} ได้สิทธิ์เลือกการ์ดเข้ากอง ${np} ใบ (${why})`);n-=np;if(!n)return}const pool=buildDeck(),got=[];for(let i=0;i<n;i++){const k=pool[rnd(pool.length)];p.deck.push(k);got.push(CARDS[k].name)}p.deck=shuffle(p.deck);L(s,`${p.name} ได้การ์ด ${n} ใบ (${why}): ${got.join(', ')}`)}
 function upgrade(s,id,k){const p=s.ps[id];norm(s);if(s.phase!=='roll'||s.order[s.turn]!==id||!UPS[k]||!(p.pts>0))return false;if(UPS[k].max&&p.up[k]>=UPS[k].max)return false;
   p.up[k]++;p.pts--;L(s,`${p.name} อัปเกรด${UPS[k].n}`);return true}
 const BOTUP={mage:['sp','hp','en','sp','hp','sp','en','hp'],rogue:['ph','hp','en','ph','hp','ph','en','hp'],knight:['ph','hp','en','hp','ph','hp','en','ph'],priest:['hp','sp','en','hp','ph','hp','en','sp'],alchemist:['hp','sp','en','hp','sp','hp','en','ph'],sage:['sp','hp','ph','hp','sp','hp','en','ph']};
-function botUpgrade(s,id){const p=s.ps[id];norm(s);const L0=BOTUP[p.hero]||BOTUP.knight;for(let g=0;g<12&&p.pts>0;g++){const used=p.up.hp+p.up.en+p.up.sp+p.up.ph;let k=L0[used%L0.length];if(UPS[k].max&&p.up[k]>=UPS[k].max)k='hp';if(!upgrade(s,id,k))break}}
+function botUpgrade(s,id){const p=s.ps[id];norm(s);if(p.evo&&p.hero==='sage')for(let g=0;g<40&&p.pick>0;g++)pickCard(s,id,BOTPICK[rnd(BOTPICK.length)]);const L0=BOTUP[p.hero]||BOTUP.knight;for(let g=0;g<12&&p.pts>0;g++){const used=p.up.hp+p.up.en+p.up.sp+p.up.ph;let k=L0[used%L0.length];if(UPS[k].max&&p.up[k]>=UPS[k].max)k='hp';if(!upgrade(s,id,k))break}}
 function sendHome(s,id){const p=s.ps[id];p.pos=0;p.mv={path:[0],n:++s.mseq}}
 function loseLife(s,id){const p=s.ps[id];p.lives--;L(s,`${p.name} เสีย 1 ชีวิต (เหลือ ${p.lives})`);if(p.lives<=0){p.alive=false;L(s,`${p.name} ออกจากเกมแล้ว!`)}}
 function checkWin(s){const a=s.order.filter(id=>s.ps[id].alive);if(a.length<=1){s.winner=a[0]||s.order[0];s.phase='over';s.battle=null;L(s,`${s.ps[s.winner].name} ชนะเกม!`);return true}return false}
@@ -123,14 +140,14 @@ function nextTurn(s){for(let g=0;g<8;g++){s.turn=(s.turn+1)%s.order.length;if(s.
 function newGame(list){const s={v:2,phase:'roll',round:1,turn:0,order:shuffle(list.map(p=>p.id)),ps:{},log:[],battle:null,dice:null,fight:null,winner:null,mseq:0};
   for(const p of list){const h=p.hero in HEROES?p.hero:'knight';s.ps[p.id]={name:String(p.name||'ผู้เล่น').slice(0,16),hero:h,bot:!!p.bot,pos:0,lives:3,xp:0,alive:true,buff:{},mv:null,up:{hp:0,en:0,sp:0,ph:0},pts:0,clr:[],hand:[],disc:[],fin:true,deck:shuffle(buildDeck())};fdraw(s.ps[p.id],HAND)}
   L(s,'เริ่มเกม! ลำดับ: '+s.order.map(i=>s.ps[i].name).join(' → '));return s}
-function roll(s,id){if(s.phase!=='roll'||s.order[s.turn]!==id)return false;norm(s);const p=s.ps[id];const v=1+rnd(6);
-  if(p.clr.length>=NT-1){p.clr=[];L(s,`${p.name} เคลียร์ครบทุกช่องแล้ว! ทุกช่องกลับมาให้เล่นใหม่`)}
+function roll(s,id){if(s.phase!=='roll'||s.order[s.turn]!==id)return false;norm(s);const p=s.ps[id];const v=1+rnd(6);evoCheck(s,id);
+  if(p.clr.length>=NT-1){p.allc=true;p.clr=[];L(s,`${p.name} เคลียร์ครบทุกช่องแล้ว! ทุกช่องกลับมาให้เล่นใหม่`)}
   s.dice={v,n:(s.dice?s.dice.n:0)+1,by:id};let pos=p.pos,left=v,passed=false;const path=[];
   for(let g=0;g<NT*2&&left>0;g++){pos=(pos+1)%NT;path.push(pos);if(pos===0)passed=true;if(!p.clr.includes(pos))left--}
   p.pos=pos;p.mv={path,n:++s.mseq};L(s,`${p.name} ทอยได้ ${v}`+(path.length>v?` (ข้ามช่องที่เคลียร์แล้ว ${path.length-v} ช่อง)`:''));
-  if(passed){L(s,`${p.name} เดินผ่านจุดเริ่ม`);gainXp(s,id,1)}
+  if(passed){L(s,`${p.name} เดินผ่านจุดเริ่ม`);gainXp(s,id,1);if(p.evo&&(p.hero==='rogue'||p.hero==='mage')){const lb=p.evh?1:2;p.lapb=(p.lapb||0)+lb;L(s,`${p.name} ผ่านรอบกระดาน ${p.hero==='rogue'?'ดาเมจกายภาพ':'ดาเมจเวท'} +${lb} (รวม +${p.lapb})`)}}
   land(s,id,0);return true}
-const clear=(p,i)=>{if(i>0&&!p.clr.includes(i))p.clr.push(i)};
+const clear=(p,i)=>{if(i>0&&!p.clr.includes(i))p.clr.push(i);if(p.clr.length>=NT-1)p.allc=true};
 function land(s,id,depth){const p=s.ps[id],t=TILES[p.pos];
   if(t!=='start'){const foe=s.order.find(o=>o!==id&&s.ps[o].alive&&s.ps[o].pos===p.pos);if(foe){L(s,`${p.name} เจอ ${s.ps[foe].name}! ดวลการ์ด`);startBattle(s,id,foe,null);return}}
   if(MON[t]){L(s,`${p.name} เจอ${MON[t].name}!`);startBattle(s,id,null,t);return}
@@ -146,43 +163,65 @@ function land(s,id,depth){const p=s.ps[id],t=TILES[p.pos];
     L(s,`${p.name} ถูกวาร์ปไปช่อง ${to+1}`);p.pos=to;p.mv.path.push(to);land(s,id,1);return}
   s.phase='roll';nextTurn(s)}
 function startBattle(s,aId,bId,mon){
-  norm(s);const pf=id=>{const p=s.ps[id],u=upOf(p);const f=mkF({id,name:p.name,hero:p.hero,hp:HEROES[p.hero].hp+u.hp*6+(p.buff.hp||0),dp:u.ph,ds:u.sp*2,ben:3+u.en+(p.hero==='sage'?1:0),deck:[],poi:p.buff.poi||0,xen:p.buff.en||0});f.fin=true;f.deck=p.deck.slice();f.hand=p.hand.slice();f.disc=[];if(f.hand.length<3)fdraw(f,3-f.hand.length);p.buff={};return f};
+  norm(s);const pf=id=>{const p=s.ps[id],u=upOf(p);const f=mkF({id,name:p.name,hero:p.hero,hp:HEROES[p.hero].hp+u.hp*6+(p.buff.hp||0),dp:u.ph+(p.evo&&p.hero==='rogue'?p.lapb||0:0),ds:u.sp*2+(p.evo&&p.hero==='mage'?p.lapb||0:0),ben:3+u.en+(p.hero==='sage'?1:0),deck:[],poi:p.buff.poi?(p.evo&&!p.evh&&p.hero==='knight'?2:p.buff.poi):0,xen:p.buff.en||0,evo:p.evo,evh:p.evh});f.fin=true;f.deck=p.deck.slice();f.hand=p.hand.slice();f.disc=[];if(f.hand.length<3)fdraw(f,3-f.hand.length);if(p.evo&&p.hero==='alchemist'){f.hand=f.hand.filter(k=>k!=='venom');f.hand.unshift('venom')}p.buff={};return f};
   const night=s.round>=NIGHT?1+Math.floor((s.round-NIGHT)/4):0;
   const A=pf(aId),B=bId?pf(bId):mkF({id:'mon',name:MON[mon].name,hero:mon,mon,hp:MON[mon].hp+night*4,dmg:MON[mon].dmg+night,deck:deckOf(MON[mon].deck)});if(!bId)fdraw(B,HAND);
-  s.battle={A,B,turn:'A',round:1,kind:bId?'pvp':'pve',tile:s.ps[aId].pos,log:[`${A.name} ปะทะ ${B.name}!`],n:(s.fight?s.fight.n:0)+1};
+  s.battle={A,B,turn:'A',round:1,kind:bId?'pvp':'pve',tile:s.ps[aId].pos,idle:0,dm:false,log:[`${A.name} ปะทะ ${B.name}!`],n:(s.fight?s.fight.n:0)+1};
   s.phase='battle';bstart(s)}
 function bstart(s){const b=s.battle;for(let g=0;g<6&&s.battle;g++){const f=b[b.turn];f.snap={hand:f.hand.slice(),deck:f.deck.slice(),disc:f.disc.slice()};f.sh=0;f.thn=false;
-  if(f.poi>0){f.poi--;const pd=f.pdmg||2;f.hp-=pd;BL(s,`พิษกัด ${f.name} เสีย ${pd} HP`);if(!f.poi)f.pdmg=0}
+  if(f.poi>0){f.poi--;const pd=kn(f)?Math.max(1,Math.ceil((f.pdmg||2)*(f.evh?0.75:0.5))):(f.pdmg||2);f.hp-=pd;b.dm=true;BL(s,`พิษกัด ${f.name} เสีย ${pd} HP`);if(!f.poi)f.pdmg=0}
   if(f.hp>0&&b.round>=8){const d=b.round-7;f.hp-=d;BL(s,`พายุ! ${f.name} เสีย ${d} HP`)}
   if(f.hp<=0){bfinish(s);return}
   if(f.frz){f.frz=(f.frz===true?1:f.frz)-1;BL(s,`${f.name} ถูกแช่แข็ง ข้ามเทิร์น`+(f.frz?` (เหลืออีก ${f.frz})`:''));bswap(b);continue}
   if(!f.mon&&f.hero==='priest'&&f.hp<f.max)f.hp++;
   f.en=Math.max(0,(f.ben||3)+f.xen-f.zap);f.xen=0;f.zap=0;return}}
 function bswap(b){b.turn=other(b.turn);if(b.turn==='A')b.round++}
-function bend(s,side){const b=s.battle;if(!b||(side&&b.turn!==side))return false;const ef=b[b.turn];const h0=ef.hand.length;fdraw(ef,DRAW);if(ef.hand.length>h0)BL(s,`${ef.name} จั่วการ์ด ${ef.hand.length-h0} ใบ`);bswap(b);bstart(s);return true}
+function bend(s,side){const b=s.battle;if(!b||(side&&b.turn!==side))return false;const ef=b[b.turn];const h0=ef.hand.length;fdraw(ef,DRAW);if(ef.hand.length>h0)BL(s,`${ef.name} จั่วการ์ด ${ef.hand.length-h0} ใบ`);
+  if(ef.evo&&!ef.mon&&ef.hero==='priest'&&ef.hp>0){const g=Math.min(ef.evh?1:2,ef.max-ef.hp);if(g>0){ef.hp+=g;BL(s,`พรจากพระเจ้า ${ef.name} ฟื้น ${g} HP`)}}
+  if(b.kind==='pvp'){b.idle=b.dm?0:b.idle+1;b.dm=false;if(b.idle>=2){bdraw(s);return true}}
+  bswap(b);bstart(s);return true}
+function bdraw(s){const b=s.battle;L(s,'ไม่มีใครทำดาเมจกัน 2 เทิร์น! การต่อสู้จบ ทั้งคู่เสีย 1 ชีวิต');
+  for(const sd of ['A','B']){const f=b[sd],pp=s.ps[f.id];pp.hand=f.hand.slice(0,MAXH);pp.deck=f.deck.slice();pp.disc=[]}
+  let ids=[b.A.id,b.B.id];if(ids.every(i=>s.ps[i].lives<=1)){const sp=b.A.hp===b.B.hp?(rnd(2)?b.A:b.B):(b.A.hp>b.B.hp?b.A:b.B);ids=ids.filter(i=>i!==sp.id);L(s,`${sp.name} เลือดมากกว่า รอดจากการเสียชีวิต`)}
+  for(const i of ids)loseLife(s,i);
+  s.fight={n:b.n,w:'D',win:b.A.name,lose:b.B.name,winK:b.A.hero,kind:'pvp',winId:null,draw:true};
+  for(const i of [b.A.id,b.B.id])if(s.ps[i].alive)sendHome(s,i);
+  s.battle=null;if(checkWin(s))return;s.phase='roll';nextTurn(s)}
 function bhit(s,side,amt,kind){const b=s.battle,a=b[side],t=b[other(side)];if(t.hp<=0)return;
   if(kind==='phys'&&a.crit&&rnd(2)===0){const cb=Math.round(amt*0.5);amt+=cb;BL(s,`คริติคอล! ${a.name} ตีแรงขึ้น +${cb}`)}
   amt+=a.dmg+(kind==='phys'?(a.dp||0):kind==='spell'?(a.ds||0):0);if(!a.mon&&kind==='phys'&&a.hero==='rogue')amt+=1;if(!a.mon&&kind==='spell'&&a.hero==='mage')amt+=2;
   if(!t.mon&&t.hero==='knight')amt=Math.max(0,amt-1);
-  const ab=Math.min(t.sh,amt);t.sh-=ab;amt-=ab;t.hp-=amt;BL(s,`${t.name} เสีย ${amt} HP`+(ab?` (โล่กัน ${ab})`:''));
-  if(kind==='phys'&&t.thn&&a.hp>0){a.hp-=3;BL(s,`หนามสะท้อน ${a.name} เสีย 3 HP`)}}
+  if(kn(t))amt=Math.ceil(amt*(t.evh?0.75:0.5));
+  const ab=Math.min(t.sh,amt);t.sh-=ab;amt-=ab;t.hp-=amt;if(amt>0)b.dm=true;BL(s,`${t.name} เสีย ${amt} HP`+(ab?` (โล่กัน ${ab})`:''));
+  if(kind==='phys'&&t.thn&&a.hp>0){const th=kn(a)&&!a.evh?2:3;a.hp-=th;b.dm=true;BL(s,`หนามสะท้อน ${a.name} เสีย ${th} HP`)}}
 function bheal(s,f,n){if(!f.mon&&f.hero==='priest')n+=3;const g=Math.max(0,Math.min(n,f.max-f.hp));f.hp+=g;BL(s,`${f.name} ฟื้น ${g} HP`)}
-function bplay(s,side,i){const b=s.battle;if(!b||b.turn!==side)return false;const f=b[side],t=b[other(side)],k=f.hand[i],c=CARDS[k];
+function bplay(s,side,i,pk){const b=s.battle;if(!b||b.turn!==side)return false;const f=b[side],t=b[other(side)],k=f.hand[i],c=CARDS[k];
   if(!c||f.en<c.cost||f.hp<=0||t.hp<=0)return false;const alc=!f.mon&&f.hero==='alchemist'?2:1;
-  f.hand.splice(i,1);f.disc.push(k);f.en-=c.cost;BL(s,`${f.name} ใช้ ${c.name}`);
+  f.hand.splice(i,1);if(k==='venom')f.hand.splice(i,0,k);else f.disc.push(k);f.en-=c.cost;BL(s,`${f.name} ใช้ ${c.name}`);
   switch(k){
     case'slash':bhit(s,side,4,'phys');break;
     case'double':bhit(s,side,3,'phys');if(t.hp>0&&f.hp>0)bhit(s,side,3,'phys');break;
     case'fire':bhit(s,side,7,'spell');break;
-    case'chain':bhit(s,side,4,'spell');t.zap=Math.max(t.zap||0,alc);break;
-    case'poison':{const st=t.poi>0;t.pdmg=st?(t.pdmg||2)+alc:2*alc;t.poi=Math.max(t.poi,3);BL(s,`${t.name} ติดพิษ`+(st?` ซ้ำ ดาเมจพิษเป็น ${t.pdmg}`:alc>1?' รุนแรง':''));break}
-    case'freeze':t.frz=Math.max(t.frz===true?1:(t.frz||0),alc);BL(s,`${t.name} จะข้าม ${alc} เทิร์นถัดไป`);break;
+    case'chain':bhit(s,side,4,'spell');t.zap=Math.max(t.zap||0,kn(t)?(t.evh?(rnd(4)?alc:0):Math.ceil(alc/2)*rnd(2)):alc);break;
+    case'poison':{const st=t.poi>0;t.pdmg=st?(t.pdmg||2)+alc:2*alc;t.poi=Math.max(t.poi,kn(t)&&!t.evh?2:3);BL(s,`${t.name} ติดพิษ`+(st?` ซ้ำ ดาเมจพิษเป็น ${t.pdmg}`:alc>1?' รุนแรง':''));break}
+    case'freeze':{if(kn(t)&&rnd(t.evh?4:2)===0){BL(s,`${t.name} ต้านทานการแช่แข็ง`);break}const fz=kn(t)&&!t.evh?Math.ceil(alc/2):alc;t.frz=Math.max(t.frz===true?1:(t.frz||0),fz);BL(s,`${t.name} จะข้าม ${fz} เทิร์นถัดไป`);break}
     case'shield':f.sh+=5;break;
     case'thorns':f.thn=true;break;
     case'crit':f.crit=true;BL(s,`${f.name} เล็งจุดตาย ตีกายภาพมีโอกาสคริติคอล`);break;
     case'potion':bheal(s,f,5);break;
     case'holy':bheal(s,f,9);break;
-    case'steal':if(t.hand.length){const g=t.hand.splice(rnd(t.hand.length),1)[0];if(f.hand.length<MAXH)f.hand.push(g);else f.disc.push(g);BL(s,`ขโมยการ์ดไป 1 ใบ`)}else if(t.deck.length){const g=t.deck.pop();if(f.hand.length<MAXH)f.hand.push(g);BL(s,`ขโมยการ์ดจากกองของ ${t.name} 1 ใบ`)}break;
+    case'steal':{const el=t.hand.map((x,j)=>j).filter(j=>t.hand[j]!=='venom');
+      if(el.length){let j;if(f.evo&&!f.mon&&f.hero==='sage'){if(f.evh)el.length=Math.ceil(el.length/2);const SP=x=>{const q=['fire','holy','double','chain','freeze','poison','crit','thorns','slash','shield','potion','focus','steal'].indexOf(x);return q<0?99:q};j=(pk!=null&&el.includes(pk))?pk:el.slice().sort((x,y)=>SP(t.hand[x])-SP(t.hand[y]))[0]}else j=el[rnd(el.length)];
+        const g=t.hand.splice(j,1)[0];if(f.hand.length<MAXH)f.hand.push(g);else f.disc.push(g);BL(s,f.evo&&f.hero==='sage'?`ขโมยการ์ด ${CARDS[g].name} ไป`:`ขโมยการ์ดไป 1 ใบ`)}
+      else if(t.deck.length){const g=t.deck.pop();if(f.hand.length<MAXH)f.hand.push(g);BL(s,`ขโมยการ์ดจากกองของ ${t.name} 1 ใบ`)}break}
+    case'venom':{const v=rnd(5),kt=kn(t),hf=f.evh,rs=kt&&rnd(t.evh?4:2)===0;
+      if(hf&&rnd(2)===0){BL(s,'พิษหลากสายพันธุ์ ออกฤทธิ์ไม่เต็มที่ ไม่เกิดผล');break}
+      if(v===0){const st=t.poi>0;t.pdmg=(st?(t.pdmg||2):0)+(hf?2:4);t.poi=Math.max(t.poi,kt&&!t.evh?2:3);BL(s,`พิษร้ายแรง! ${t.name} ติดพิษ ดาเมจพิษ ${t.pdmg}`)}
+      else if(v===1){if(rs)BL(s,`${t.name} ต้านพิษอัมพาต`);else{t.frz=Math.max(t.frz===true?1:(t.frz||0),1);BL(s,`พิษอัมพาต! ${t.name} จะข้ามเทิร์นถัดไป`)}}
+      else if(v===2){bhit(s,side,hf?2:3,'spell');if(!rs)t.zap=Math.max(t.zap||0,hf?1:2);BL(s,'พิษดูดพลัง! ศัตรูได้พลังงานน้อยลงเทิร์นหน้า')}
+      else if(v===3){t.sh=0;bhit(s,side,hf?3:5,'spell');BL(s,'พิษกัดกร่อน! ทำลายโล่และสร้างดาเมจ')}
+      else{let n=0;for(let j=0;j<(hf?1:2);j++){const idx=t.hand.map((x,q)=>q).filter(q=>t.hand[q]!=='venom');if(!idx.length)break;t.hand.splice(idx[rnd(idx.length)],1);n++}BL(s,`พิษหลอนประสาท! ศัตรูทิ้งการ์ด ${n} ใบ`)}
+      break}
     case'focus':f.en+=1;fdraw(f,1);break}
   if(f.hp<=0||t.hp<=0)bfinish(s);
   return true}
@@ -193,13 +232,13 @@ function bfinish(s){const b=s.battle;if(!b)return;
   L(s,`${win.name} ชนะ ${lose.name}!`);
   s.fight={n:b.n,w,win:win.name,lose:lose.name,winK:win.hero,kind:b.kind,winId:win.id};
   if(b.kind==='pvp'){loseLife(s,lose.id);if(s.ps[win.id].alive)gainXp(s,win.id,2);if(s.ps[lose.id].alive)sendHome(s,lose.id)}
-  else{const pid=b.A.id;if(w==='A'){gainXp(s,pid,MON[b.B.mon].xp);if(b.B.mon==='dragon')giveCards(s,pid,2+rnd(4),'ชนะมังกร');else giveCards(s,pid,2+rnd(2),'ชนะ'+MON[b.B.mon].name);const pp=s.ps[pid];if(pp.clr&&pp.pos===b.tile)clear(pp,b.tile)}
+  else{const pid=b.A.id;if(w==='A'){const lv0=lvlOf(s.ps[pid].xp);const nx=s.round>=NIGHT?2:1;gainXp(s,pid,MON[b.B.mon].xp*nx);if(b.B.mon==='dragon'&&lv0<5&&!s.ps[pid].evo&&s.ps[pid].alive)evoNow(s,pid,true);if(b.B.mon==='dragon')giveCards(s,pid,2+rnd(4),'ชนะมังกร');else giveCards(s,pid,2+rnd(2),'ชนะ'+MON[b.B.mon].name);const pp=s.ps[pid];if(pp.clr&&pp.pos===b.tile)clear(pp,b.tile);evoCheck(s,pid)}
     else{if(b.B.mon==='dragon'||s.round>=NIGHT)loseLife(s,pid);if(s.ps[pid].alive){L(s,`${b.A.name} ถูกส่งกลับจุดเริ่ม`);sendHome(s,pid)}}}
   s.battle=null;if(checkWin(s))return;s.phase='roll';nextTurn(s)}
 const ctrlOf=(s,side)=>{const f=s.battle[side];if(f.mon)return 'auto';const p=s.ps[f.id];return p&&p.bot?'auto':f.id};
 
 /* ===== bot: tries each card a few times, keeps the best ===== */
-function judge(s,side,n){const b=s.battle;if(!b||b.n!==n)return s.fight&&s.fight.n===n?(s.fight.w===side?1e4:-1e4):0;
+function judge(s,side,n){const b=s.battle;if(!b||b.n!==n)return s.fight&&s.fight.n===n?(s.fight.w==='D'?-2000:s.fight.w===side?1e4:-1e4):0;
   const m=b[side],o=b[other(side)];
   return (m.crit?4:0)+0.9*m.hp-(m.hp<=8?(8-m.hp)*1.5:0)+Math.min(m.sh,8)*0.6+m.hand.length*0.2-m.poi*1.5-(o.hp+o.sh*0.6+o.poi*2.5-(o.frz?10:0)+o.zap*3+(o.hp<=8?(8-o.hp)*0.8:0))}
 function botBattle(s,side){const n=s.battle.n;
@@ -338,22 +377,26 @@ function renderGame(){const s=room.state;
     <div style="display:grid;place-items:center">${s.dice||rolling?dieHtml(s.dice?s.dice.v:1,rolling):dieHtml(1,false)}</div>
     <div>${myRoll&&ptsOf(s.ps[me])>0?`<span class="sub pts">มีแต้มอัปเกรด ${ptsOf(s.ps[me])} แต้ม · กดใช้ที่การ์ดของคุณ</span><br>`:''}${myRoll?'<button class="pri" id="roll">ทอยเต๋า</button>':s.phase==='roll'&&act0==='auto'?'<span class="sub">บอทกำลังทอย…</span>':s.phase==='roll'?`<span class="sub">รอ ${esc(cp.name)} ทอยเต๋า</span>`:''}${isAuto()&&mode==='net'&&s.phase!=='over'&&act0!=='auto'&&act0!==me?'<br><button id="skip" style="min-height:36px;margin-top:6px;font-size:14px">ข้ามคนที่ไม่อยู่</button>':''}</div>`;
   const players=s.order.map(id=>{const p=s.ps[id],l=lvlOf(p.xp),nx=XPS[l]||null,pv=XPS[l-1]||0;const bf=[p.buff.hp?`เกราะ +${p.buff.hp}`:'',p.buff.en?`พลัง +${p.buff.en}`:'',p.buff.poi?'คำสาปพิษ':''].filter(Boolean).join(' · ');
-    return `<div class="pl${id===cur&&s.phase!=='over'?' turn':''}${p.alive?'':' dead'}">${av(p.hero,heroC(p.hero))}<span class="nm"><span>${esc(p.name)}${mode==='net'&&id===uid?' (คุณ)':''}</span><small>${HEROES[p.hero].name} Lv.${l}${p.bot?' · บอท':''}</small></span>
+    return `<div class="pl${id===cur&&s.phase!=='over'?' turn':''}${p.alive?'':' dead'}">${av(p.hero,heroC(p.hero))}<span class="nm"><span>${esc(p.name)}${mode==='net'&&id===uid?' (คุณ)':''}</span><small>${heroNm(p)} Lv.${l}${p.bot?' · บอท':''}</small></span>
       <span class="hearts">${[0,1,2].map(i=>heart(i<p.lives)).join('')}<span class="meta" style="margin-inline-start:6px">ช่อง ${p.pos+1}</span></span>
       <span style="display:grid;gap:2px"><span class="xp"><i style="width:${nx?Math.min(100,(p.xp-pv)/(nx-pv)*100):100}%"></i></span><span class="meta"><span>${p.xp} XP${nx?` / ${nx}`:' · เลเวลสูงสุด'}</span>${bf?`<span>${bf}</span>`:''}</span></span>
       <span class="upline">${upTxt(p)}${ptsOf(p)>0?` · <span class="pts">แต้มเหลือ ${ptsOf(p)}</span>`:''}${p.hand?` · การ์ดบนมือ ${p.hand.length}/${MAXH} · กองเหลือ ${(p.deck||[]).length}`:''}${(p.clr||[]).length?` · เคลียร์แล้ว ${(p.clr||[]).length}/${NT-1} ช่อง`:''}</span>
-      ${myRoll&&id===me&&ptsOf(p)>0?`<div class="ups">${Object.entries(UPS).map(([k,u])=>`<button data-up="${k}" ${u.max&&upOf(p)[k]>=u.max?'disabled':''}>+ ${u.n}<small>${u.d}</small></button>`).join('')}</div>`:''}</div>`}).join('');
+      ${p.evo?`<span class="meta" style="color:#f2c14e">✦ ${EVO[p.hero].d}${p.evh?' (ครึ่งก้าว · เคลียร์ครบ+Lv.9 เพื่อพลังเต็ม)':''}${p.lapb?` · โบนัสรอบ +${p.lapb}`:''}</span>`:`<span class="meta">วิวัฒนาการ: เคลียร์ครบทุกช่อง ${p.allc?'✓':'✗'} · Lv.9 ${l>=9?'✓':'✗'}</span>`}
+      ${myRoll&&id===me&&ptsOf(p)>0?`<div class="ups">${Object.entries(UPS).map(([k,u])=>`<button data-up="${k}" ${u.max&&upOf(p)[k]>=u.max?'disabled':''}>+ ${u.n}<small>${u.d}</small></button>`).join('')}</div>`:''}${pickUI(s,p,id,me)}</div>`}).join('');
   $('#game').innerHTML=`<div class="board" aria-label="กระดานเกม">${tiles}<div class="ctr">${center}</div></div>
     <div class="side">${players}<ol class="log" aria-label="บันทึกเกม">${s.log.slice(-14).reverse().map(t=>`<li>${esc(t)}</li>`).join('')}</ol></div>`;
   paintTokens();renderOverlay(s,me);
-  if(s.fight&&s.fight.n!==fightSeen){if(fightSeen!==null&&!s.battle)toast(`${s.fight.win} ชนะ ${s.fight.lose}!`);fightSeen=s.fight.n}
+  if(s.fight&&s.fight.n!==fightSeen){if(fightSeen!==null&&!s.battle)toast(s.fight.draw?'เสมอ! ไม่มีใครทำดาเมจ ทั้งคู่เสีย 1 ชีวิต':`${s.fight.win} ชนะ ${s.fight.lose}!`);fightSeen=s.fight.n}
   driveAuto();
 }
+let stealI=null;
+function pickUI(s,p,id,me){return id===me&&(p.pick||0)>0&&!s.battle&&s.phase!=='over'?`<div class="ups"><span class="meta" style="width:100%">เลือกการ์ดเข้ากอง เหลือ ${p.pick} ใบ</span>${Object.keys(CARDS).filter(k=>k!=='venom'&&(!p.evh||HALFP.includes(k))).map(k=>`<button data-pc="${k}">${CARDS[k].name}<small>${CARDS[k].d}</small></button>`).join('')}</div>`:''}
+function stealUI(b,side){if(stealI===null||b.turn!==side)return '';const f=b[side],t=b[other(side)];if(!f.evo||f.hero!=='sage'||f.hand[stealI]!=='steal')return '';let o=t.hand.map((k,j)=>[k,j]).filter(x=>x[0]!=='venom');if(f.evh)o=o.slice(0,Math.ceil(o.length/2));if(!o.length)return '';return `<div class="hand" aria-label="เลือกการ์ดที่จะขโมย"><p class="spect" style="width:100%">เลือกการ์ดที่จะขโมย <button id="stc">ยกเลิก</button></p>${o.map(([k,j])=>{const c=CARDS[k];return `<button class="card" style="--k:${KC[c.k]}" data-st="${j}"><span class="cost">${c.cost}</span><small>${KN[c.k]}</small>${svg(k)}<b>${c.name}</b><p>${c.d}</p></button>`}).join('')}</div>`}
 function fighter(f,side,turn){const hurt=prevF[side]!==undefined&&f.hp<prevF[side];
   const chips=[f.sh?`<span class="chip s">โล่ ${f.sh}</span>`:'',f.poi?`<span class="chip p">พิษ ${f.poi}</span>`:'',f.frz?'<span class="chip f">แช่แข็ง</span>':'',f.thn?'<span class="chip t">หนาม</span>':'',f.crit?'<span class="chip h">คริติคอล</span>':'',f.zap?'<span class="chip f">ช็อต</span>':'',f.dmg?`<span class="chip h">ดาเมจ +${f.dmg}</span>`:'',f.ds?`<span class="chip h">เวท +${f.ds}</span>`:'',f.dp?`<span class="chip h">กายภาพ +${f.dp}</span>`:'',`<span class="chip h">การ์ด ${f.hand.length}</span>`,f.fin?`<span class="chip h">กอง ${f.deck.length}</span>`:''].join('');
-  return `<div class="ft ${side}${turn?' turn':''}${hurt?' hurt':''}"><span class="px">${spr(f.hero)}</span><b>${esc(f.name)}</b><span class="bar"><i style="width:${Math.max(0,f.hp/f.max*100)}%"></i></span><span class="hpt">${Math.max(0,f.hp)}/${f.max} HP${turn?' · กำลังเล่น':''}</span><span class="chips">${chips}</span></div>`}
+  return `<div class="ft ${side}${turn?' turn':''}${hurt?' hurt':''}"><span class="px">${spr(f.hero)}</span><b>${f.evo?'✦ ':''}${esc(f.name)}</b><span class="bar"><i style="width:${Math.max(0,f.hp/f.max*100)}%"></i></span><span class="hpt">${Math.max(0,f.hp)}/${f.max} HP${turn?' · กำลังเล่น':''}</span><span class="chips">${chips}</span></div>`}
 function renderOverlay(s,me){const o=$('#ovl');
-  if(s.phase==='over'){const w=s.ps[s.winner];o.innerHTML=`<div class="ov"><div class="ovbox"><span class="px">${spr(w.hero)}</span><h2>${esc(w.name)} ชนะ!</h2><span style="color:var(--mute)">${HEROES[w.hero].name} Lv.${lvlOf(w.xp)} · เหลือ ${w.lives} ชีวิต · ${s.round} รอบ</span><div class="row" style="justify-content:center">${isAuto()?'<button class="pri" id="again">เล่นอีกรอบ</button>':'<span style="color:var(--mute)">รอเจ้าของห้องเริ่มรอบใหม่</span>'}<button id="leave2">ออก</button></div></div></div>`;return}
+  if(s.phase==='over'){const w=s.ps[s.winner];o.innerHTML=`<div class="ov"><div class="ovbox"><span class="px">${spr(w.hero)}</span><h2>${esc(w.name)} ชนะ!</h2><span style="color:var(--mute)">${heroNm(w)} Lv.${lvlOf(w.xp)} · เหลือ ${w.lives} ชีวิต · ${s.round} รอบ</span><div class="row" style="justify-content:center">${isAuto()?'<button class="pri" id="again">เล่นอีกรอบ</button>':'<span style="color:var(--mute)">รอเจ้าของห้องเริ่มรอบใหม่</span>'}<button id="leave2">ออก</button></div></div></div>`;return}
   const b=s.battle;
   if(!b||animating()){o.innerHTML='';prevF={};return}
   const a=actor(s);
@@ -364,7 +407,7 @@ function renderOverlay(s,me){const o=$('#ovl');
     <div class="arena">${fighter(b.A,'A',b.turn==='A')}<span class="vs">VS</span>${fighter(b.B,'B',b.turn==='B')}</div>
     <ol class="flog">${b.log.slice(-8).reverse().map(t=>`<li>${esc(t)}</li>`).join('')}</ol>
     ${f?`<div class="fbar"><span class="en">พลังงาน ${Array.from({length:Math.max(3,f.en)},(_,i)=>`<i class="${i<f.en?'on':''}"></i>`).join('')}</span>${myT?'<span class="spect" style="font-size:13px">ชนะในเทิร์นนี้ การ์ดที่ใช้จะกลับคืนมือ · กดจบเทิร์นได้การ์ดจากกอง 2 ใบ</span><button class="pri" id="bend">จบเทิร์น</button>':`<span class="spect">รอ ${esc(b[b.turn].name)}…</span>`}</div>
-      <div class="hand" aria-label="การ์ดในมือ">${f.hand.map((k,i)=>{const c=CARDS[k];return `<button class="card" style="--k:${KC[c.k]}" data-i="${i}" ${!myT||f.en<c.cost?'disabled':''}><span class="cost">${c.cost}</span><small>${KN[c.k]}</small>${svg(k)}<b>${c.name}</b><p>${c.d}</p></button>`}).join('')||'<p class="spect">ไม่มีการ์ดในมือ</p>'}</div>`
+      ${stealUI(b,side)}<div class="hand" aria-label="การ์ดในมือ">${f.hand.map((k,i)=>{const c=CARDS[k];return `<button class="card" style="--k:${KC[c.k]}" data-i="${i}" ${!myT||f.en<c.cost?'disabled':''}><span class="cost">${c.cost}</span><small>${KN[c.k]}</small>${svg(k)}<b>${c.name}</b><p>${c.d}</p></button>`}).join('')||'<p class="spect">ไม่มีการ์ดในมือ</p>'}</div>`
       :`<p class="spect">${a==='auto'?esc(b[b.turn].name)+' กำลังคิด…':'รอ '+esc(b[b.turn].name)+' เล่น…'}</p>`}
   </div></div>`;
   prevF={A:b.A.hp,B:b.B.hp};
@@ -394,12 +437,15 @@ $('#lobby').addEventListener('click',e=>{
 $('#lobby').addEventListener('input',e=>{const n=e.target.dataset.sn;if(n!==undefined)seats[n].name=e.target.value.slice(0,16)||'ผู้เล่น '+(+n+1)});
 $('#lobby').addEventListener('change',e=>{const n=e.target.dataset.sh;if(n!==undefined){seats[n].hero=e.target.value;render()}const b=e.target.dataset.sb;if(b!==undefined){seats[b].bot=!!e.target.value;render()}});
 $('#game').addEventListener('click',e=>{const s=room&&room.state;if(!s)return;const me=myId();
+  const pc=e.target.closest('[data-pc]');if(pc){act(x=>pickCard(x,me,pc.dataset.pc));return}
   const ub=e.target.closest('[data-up]');if(ub&&!ub.disabled){act(x=>upgrade(x,me,ub.dataset.up));return}
   if(e.target.closest('#roll')){if(!animating())act(x=>roll(x,me));return}
   if(e.target.closest('#skip')){act(x=>{if(x.phase==='roll'){L(x,`ข้ามตา ${x.ps[x.order[x.turn]].name}`);nextTurn(x)}else if(x.battle){BL(x,`ข้ามเทิร์น ${x.battle[x.battle.turn].name}`);bend(x)}});return}
   if(e.target.closest('#reset')){commit({...room,status:'lobby',state:null,seq:(room.seq||0)+1})}});
 $('#ovl').addEventListener('click',e=>{const s=room&&room.state;if(!s)return;const me=myId();
-  const c=e.target.closest('.card');if(c&&!c.disabled){const side=mySide(s,me);if(side)act(x=>bplay(x,side,+c.dataset.i));return}
+  if(e.target.closest('#stc')){stealI=null;render();return}
+  const sb=e.target.closest('[data-st]');if(sb){const side=mySide(s,me),i=stealI;stealI=null;if(side&&i!==null)act(x=>bplay(x,side,i,+sb.dataset.st));return}
+  const c=e.target.closest('.card');if(c&&!c.disabled){const side=mySide(s,me);if(side){const i=+c.dataset.i,b=s.battle,fh=b&&b[side];if(fh&&fh.evo&&fh.hero==='sage'&&fh.hand[i]==='steal'&&b[other(side)].hand.some(k=>k!=='venom')){stealI=i;render();return}act(x=>bplay(x,side,i))}return}
   if(e.target.closest('#bend')){const side=mySide(s,me);if(side)act(x=>bend(x,side));return}
   if(e.target.closest('#ready')){coverOK=actor(s);render();return}
   if(e.target.closest('#again')){resetView();commit({...room,status:'lobby',state:null,seq:(room.seq||0)+1});return}
