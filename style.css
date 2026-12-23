@@ -126,3 +126,11 @@ input,select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;bord
 .spect{color:var(--mute);text-align:center;margin:0}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#000d;color:#fff;padding:10px 18px;border-radius:12px;z-index:40;max-width:90vw;text-align:center}
 @media(max-width:600px){.arena{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.vs{display:none}.card{width:128px}}
+
+#adm{position:fixed;left:8px;bottom:8px;z-index:999}
+.admb{min-height:36px;padding:4px 12px;font-size:13px;opacity:.85}
+.admp{width:min(340px,calc(100vw - 16px));max-height:72vh;overflow:auto;background:var(--panel);border:1px solid var(--gold);border-radius:12px;padding:10px;display:grid;gap:8px;font-size:13px}
+.admh{display:flex;justify-content:space-between;align-items:center}.admh button{min-height:32px;padding:2px 10px}
+.admp .admr{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.admp .admr>span{min-width:62px;color:var(--mute)}
+.admp button{min-height:32px;padding:2px 9px;font-size:13px}.admp select,.admp input{background:var(--panel2);color:var(--ink);border:1px solid var(--edge);border-radius:8px;padding:4px 6px;min-height:32px;font:inherit}.admp input[type=number]{width:58px}
+.admn{margin:0;color:var(--mute)}
