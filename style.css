@@ -134,3 +134,5 @@ input,select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;bord
 .admp .admr{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.admp .admr>span{min-width:62px;color:var(--mute)}
 .admp button{min-height:32px;padding:2px 9px;font-size:13px}.admp select,.admp input{background:var(--panel2);color:var(--ink);border:1px solid var(--edge);border-radius:8px;padding:4px 6px;min-height:32px;font:inherit}.admp input[type=number]{width:58px}
 .admn{margin:0;color:var(--mute)}
+
+.card[data-dim]{opacity:.45;filter:saturate(.4)}
